@@ -14,6 +14,7 @@ const links = [
   { href: "/vietnamese", label: "Tiếng Việt" },
   { href: "/math", label: "Học Toán" },
   { href: "/typing", label: "Tập gõ phím" },
+  { href: "/worksheet", label: "Tạo Worksheet" },
 ];
 
 export default function TopNav() {

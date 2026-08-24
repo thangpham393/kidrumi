@@ -24,6 +24,8 @@ export const siteKeywords = [
   "cộng trừ nhân chia",
   "tập gõ phím 10 ngón",
   "nhiệm vụ hằng ngày cho bé",
+  "tạo worksheet",
+  "phiếu bài tập in cho bé",
   "KATKID",
 ];
 
@@ -50,4 +52,16 @@ export const routes: {
   { path: "/math", changeFrequency: "weekly", priority: 0.9 },
   { path: "/math/worksheet", changeFrequency: "weekly", priority: 0.8 },
   { path: "/typing", changeFrequency: "weekly", priority: 0.8 },
+  { path: "/worksheet", changeFrequency: "weekly", priority: 0.9 },
+  ...(
+    [
+      "cong", "tru", "nhan", "chia",
+      "bo-so-cong-tru", "bo-so-nhan-chia", "chan-le",
+      "o-chu", "tim-tu", "xao-chu", "noi-tu", "chinh-ta",
+    ] as const
+  ).map((k) => ({
+    path: `/worksheet/${k}`,
+    changeFrequency: "monthly" as const,
+    priority: 0.7,
+  })),
 ];
