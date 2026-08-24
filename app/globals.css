@@ -3505,8 +3505,6 @@ img.h10-chip-em {
    ============================================================ */
 
 /* ---------------- Trang chọn loại phiếu ---------------- */
-.ws-group { margin-bottom: 34px; }
-.ws-group .section-label { color: var(--page-ink, var(--muted)); text-shadow: var(--page-ink-shadow, none); }
 .ws-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
 .ws-card {
   --tone: var(--brand);
@@ -3521,6 +3519,7 @@ img.h10-chip-em {
   border: 2px solid var(--line); background: #fff; margin-bottom: 6px;
 }
 .ws-card-title { font-family: var(--font-head); font-weight: 800; font-size: 19px; }
+.ws-card-tag { align-self: flex-start; background: var(--brand-soft); color: var(--brand-dark); border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 800; }
 .ws-card-desc { color: var(--ink-soft); font-size: 14px; line-height: 1.4; }
 
 /* ---------------- Trang tạo phiếu ---------------- */

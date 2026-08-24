@@ -60,17 +60,18 @@ function Card({ k }: { k: KindDef }) {
       <span className="ws-card-title">
         {k.emoji} {k.label}
       </span>
+      <span className="ws-card-tag">
+        {k.group === "toan" ? "🔢 Toán" : "🔤 Chữ & Từ vựng"}
+      </span>
       <span className="ws-card-desc">{k.desc}</span>
     </Link>
   );
 }
 
 export default function WorksheetHub() {
-  const groups = [
-    { id: "toan", label: "Phiếu Toán", icon: "🔢" },
-    { id: "chu", label: "Phiếu Chữ & Từ vựng", icon: "🔤" },
-  ] as const;
-
+  // Một lưới duy nhất cho cả 12 loại phiếu: 12 chia hết cho 4 / 3 / 2 nên không
+  // bao giờ còn thẻ lẻ rơi xuống dòng riêng ở mọi khổ màn hình. Nhóm (Toán / Chữ)
+  // hiện bằng chip nhỏ trên từng thẻ.
   return (
     <main className="wrap">
       <p className="page-eyebrow">DÀNH CHO BA MẸ &amp; THẦY CÔ</p>
@@ -80,20 +81,11 @@ export default function WorksheetHub() {
         hoàn toàn miễn phí.
       </p>
 
-      {groups.map((g) => (
-        <section key={g.id} className="ws-group">
-          <p className="section-label">
-            {g.icon} {g.label}
-          </p>
-          <div className="ws-cards">
-            {kinds
-              .filter((k) => k.group === g.id)
-              .map((k) => (
-                <Card key={k.id} k={k} />
-              ))}
-          </div>
-        </section>
-      ))}
+      <div className="ws-cards">
+        {kinds.map((k) => (
+          <Card key={k.id} k={k} />
+        ))}
+      </div>
     </main>
   );
 }
