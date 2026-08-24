@@ -11,6 +11,15 @@ const items: PickItem[] = [
     tone: "#c76b2f",
     grad: ["var(--amber-soft)", "#ffe6c2"],
   },
+  {
+    href: "/vietnamese/danh-van",
+    glyph: "🔤",
+    title: "Tập đánh vần",
+    sub: "Ghép âm, ghép vần, thêm dấu thanh",
+    desc: "Bé học đánh vần như trên lớp: cờ – a – ca – sắc – cá, rồi tự ghép tiếng.",
+    tone: "#6355d8",
+    grad: ["var(--brand-soft)", "#ded8ff"],
+  },
 ];
 
 export default function VietnamesePage() {

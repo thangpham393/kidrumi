@@ -162,7 +162,7 @@ export default function TasksPage() {
   const missionsDone = missions.filter((m) => m.done).length;
   const totalTasks = tasks.length; // riêng nhóm "việc nhà" của ba mẹ
   const doneCount = done.size;
-  const totalAll = missions.length + totalTasks; // 10 nhiệm vụ + việc nhà
+  const totalAll = missions.length + totalTasks; // nhiệm vụ hoạt động + việc nhà
   const doneAll = missionsDone + doneCount;
   const pct = totalAll ? Math.round((doneAll / totalAll) * 100) : 0;
   const allDone = totalAll > 0 && doneAll === totalAll;
@@ -418,12 +418,13 @@ export default function TasksPage() {
 
       <div className="task-cols">
         <div className="panel">
-          {/* ---- 10 nhiệm vụ hoạt động tự động ---- */}
+          {/* ---- Các nhiệm vụ hoạt động tự động ---- */}
           <div className="task-panel-head">
             <div>
               <p className="section-label">TỰ ĐỘNG GHI NHẬN KHI BÉ HỌC</p>
               <h3 style={{ margin: 0, fontSize: 24 }}>
-                10 nhiệm vụ của <span style={{ color: "var(--pink)" }}>{child.name}</span>
+                {missions.length} nhiệm vụ của{" "}
+                <span style={{ color: "var(--pink)" }}>{child.name}</span>
               </h3>
             </div>
             <div className="mission-count">

@@ -25,6 +25,7 @@ export type ActKind =
   | "listen_zh"
   | "hanzi"
   | "vietnamese"
+  | "vi_spell"
   | "en_story"
   | "math"
   | "typing";
@@ -46,6 +47,7 @@ export const MISSIONS: Mission[] = [
   { key: "zh_listen", icon: "🎧", label: "Hoàn thành 1 bài Nghe & chọn tiếng Trung", sources: ["listen_zh"], need: 1, href: "/chinese/listen" },
   { key: "hanzi", icon: "🈶", label: "Học 1 chữ Hán (đủ 4 bước)", sources: ["hanzi"], need: 1, href: "/chinese/hanzi" },
   { key: "vi_story", icon: "📖", label: "Nghe hiểu 1 câu chuyện tiếng Việt", sources: ["vietnamese"], need: 1, href: "/vietnamese/story" },
+  { key: "vi_spell", icon: "🔤", label: "Học 1 bài Tập đánh vần", sources: ["vi_spell"], need: 1, href: "/vietnamese/danh-van" },
   { key: "math1", icon: "🔢", label: "Chơi 1 trò Vườn Toán", sources: ["math"], need: 1, href: "/math" },
   { key: "math2", icon: "🧮", label: "Chơi thêm 1 trò Vườn Toán khác", sources: ["math"], need: 2, href: "/math" },
   { key: "typing", icon: "⌨️", label: "Tập gõ phím 1 lượt", sources: ["typing"], need: 1, href: "/typing" },
