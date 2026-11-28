@@ -59,6 +59,7 @@ export const GAMES: GameDef[] = [
   { prefix: "/english", key: "en_home", label: "Góc Tiếng Anh", subject: "english" },
   // Tiếng Trung
   { prefix: "/chinese/hanzi", key: "zh_hanzi", label: "Bé học chữ Hán", subject: "chinese" },
+  { prefix: "/chinese/story", key: "zh_story", label: "Truyện tiếng Trung cho con", subject: "chinese" },
   { prefix: "/chinese/listen", key: "zh_listen", label: "Nghe và tìm — Tiếng Trung", subject: "chinese" },
   { prefix: "/chinese", key: "zh_home", label: "Góc Tiếng Trung", subject: "chinese" },
   // Tiếng Việt

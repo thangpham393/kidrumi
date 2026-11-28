@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import PlayGate from "@/components/LoginGate";
 
-const title = "Tiếng Trung cho bé — Shadowing & Nghe chọn";
+const title = "Tiếng Trung cho bé — Truyện tranh, Shadowing & Nghe chọn";
 const description =
-  "Góc Tiếng Trung của KATKID: bé luyện nói theo video với Shadowing và chơi Nghe & chọn — nghe từ tiếng Trung rồi chạm vào đúng hình.";
+  "Góc Tiếng Trung của KATKID: bé đọc truyện tranh tiếng Trung có pinyin và nghe kể chuyện, luyện nói theo video với Shadowing và chơi Nghe & chọn.";
 
 export const metadata: Metadata = {
   title,
@@ -13,6 +13,7 @@ export const metadata: Metadata = {
     "shadowing tiếng Trung",
     "luyện nghe nói tiếng Trung trẻ em",
     "học tiếng Trung mầm non",
+    "truyện tranh tiếng Trung cho bé",
   ],
   alternates: { canonical: "/chinese" },
   openGraph: { title: `${title} — KATKID`, description, url: "/chinese" },
@@ -29,6 +30,7 @@ export default function ChineseLayout({
       openPaths={[
         "/chinese",
         "/chinese/listen",
+        "/chinese/story",
         "/chinese/hanzi",
         "/chinese/hanzi/u1",
         "/chinese/hanzi/u2",

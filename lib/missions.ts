@@ -27,6 +27,7 @@ export type ActKind =
   | "vietnamese"
   | "vi_spell"
   | "en_story"
+  | "zh_story"
   | "math"
   | "typing";
 

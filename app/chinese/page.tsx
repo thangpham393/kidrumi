@@ -31,6 +31,16 @@ const items: PickItem[] = [
     tone: "var(--brand)",
     grad: ["var(--brand-soft)", "#e0dcff"],
   },
+  {
+    href: "/chinese/story",
+    img: "/illustrations/zh-story.png",
+    glyph: "📚",
+    title: "Truyện tiếng Trung cho con",
+    sub: "Đọc truyện tranh, nghe kể chuyện",
+    desc: "Tủ truyện tranh tiếng Trung có pinyin: bé lật từng trang, nghe giọng kể và học thói quen tốt qua những câu chuyện nhỏ.",
+    tone: "var(--pink)",
+    grad: ["var(--pink-soft)", "#ffd6e8"],
+  },
 ];
 
 export default function ChinesePage() {

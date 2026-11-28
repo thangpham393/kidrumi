@@ -41,6 +41,39 @@ export function playSuccess() {
   });
 }
 
+/** Page-turn "swish" for picture books: band-passed noise sweeping down + a soft paper flap. */
+export function playPageFlip() {
+  const ac = getAudio();
+  if (!ac) return;
+  const now = ac.currentTime;
+  const len = 0.42;
+  const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * len), ac.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) {
+    // Nhiễu "lạo xạo" có hạt như giấy: biên độ ngẫu nhiên lúc mạnh lúc nhẹ.
+    data[i] = (Math.random() * 2 - 1) * (0.55 + 0.45 * Math.random());
+  }
+  const src = ac.createBufferSource();
+  src.buffer = buf;
+  const bp = ac.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.Q.value = 0.9;
+  bp.frequency.setValueAtTime(5200, now);
+  bp.frequency.exponentialRampToValueAtTime(900, now + len);
+  const hp = ac.createBiquadFilter();
+  hp.type = "highpass";
+  hp.frequency.value = 350;
+  const gain = ac.createGain();
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.linearRampToValueAtTime(0.16, now + 0.05);
+  gain.gain.linearRampToValueAtTime(0.09, now + 0.22);
+  gain.gain.linearRampToValueAtTime(0.2, now + 0.3); // trang giấy "phạch" khi rơi xuống
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + len);
+  src.connect(bp).connect(hp).connect(gain).connect(ac.destination);
+  src.start(now);
+  src.stop(now + len);
+}
+
 /** Gentle descending "oops" for a wrong answer — soft, not harsh. */
 export function playWrong() {
   const ac = getAudio();

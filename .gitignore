@@ -42,3 +42,6 @@ next-env.d.ts
 
 # ảnh chụp/nháp khi test (không đưa vào repo)
 scratchpad/
+
+# Truyện tiếng Trung: tệp nguồn đã nén, phục vụ từ Supabase Storage (scripts/upload-zh-stories.mjs)
+public/stories-zh/

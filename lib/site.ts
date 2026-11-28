@@ -45,6 +45,7 @@ export const routes: {
   { path: "/tasks", changeFrequency: "weekly", priority: 0.9 },
   { path: "/english", changeFrequency: "weekly", priority: 0.9 },
   { path: "/chinese", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/chinese/story", changeFrequency: "weekly", priority: 0.7 },
   { path: "/vietnamese", changeFrequency: "weekly", priority: 0.8 },
   { path: "/vietnamese/danh-van", changeFrequency: "weekly", priority: 0.8 },
   { path: "/vietnamese/danh-van/bang", changeFrequency: "monthly", priority: 0.7 },
