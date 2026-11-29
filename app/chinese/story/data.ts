@@ -71,6 +71,7 @@ const META: Meta[] = [
   { id: "ku-bu-neng-jiejue-wenti", zh: "哭不能解决任何问题", py: "Kū bù néng jiějué rènhé wèntí", vi: "Khóc không giải quyết được gì", group: "heart" },
   { id: "bei-jujue-ye-mei-guanxi", zh: "被拒绝也没关系", py: "Bèi jùjué yě méi guānxi", vi: "Bị từ chối cũng không sao", group: "heart" },
   { id: "bieren-dongxi-bu-neng-na", zh: "别人的东西不能拿", py: "Biérén de dōngxi bù néng ná", vi: "Không lấy đồ của người khác", group: "heart" },
+  { id: "bu-yao-gen-moshengren-zou", zh: "不要跟陌生人走", py: "Bú yào gēn mòshēngrén zǒu", vi: "Không đi theo người lạ", group: "heart" },
   { id: "xiao-laohu-fannao", zh: "小老虎的烦恼", py: "Xiǎo lǎohǔ de fánnǎo", vi: "Nỗi phiền muộn của hổ con", group: "heart" },
   { id: "xiaoyang-fannao", zh: "小羊的烦恼", py: "Xiǎo yáng de fánnǎo", vi: "Nỗi phiền muộn của cừu con", group: "heart" },
   { id: "da-he-xiao", zh: "大和小", py: "Dà hé xiǎo", vi: "To và nhỏ", group: "heart" },

@@ -81,6 +81,7 @@ STORIES = [
     ("renshi-shucai", "认识蔬菜 – CÙNG BÉ KHÁM PHÁ THẾ GIỚI RAU CỦ", "儿童绘本《认识蔬菜》 _ 幼儿园公开课ppt课件_1_晓悠绘本馆_来自小红书网页版.pdf", "认识蔬菜_有拼音.pdf", "1128.MP3", None),
     ("zhe-shi-shei-de-maozi", "这是谁的帽子", None, "这是谁的帽子_có_pinyin.pdf", "Generated Audio November 22, 2026 - 4_55PM.wav", None),
     ("song-wanju-hui-jia", "送玩具回家", None, "儿童拼音绘本【送玩具回家】_1_葫芦_来自小红书网页版 (2).pdf", "Generated Audio September 28, 2026 - 8_05AM.wav", None),
+    ("bu-yao-gen-moshengren-zou", "不要跟陌生人走 – KHÔNG ĐI THEO NGƯỜI LẠ", "绘本故事《不要跟陌生人走》_.pdf", "不要跟陌生人走_有拼音.pdf", "不要跟陌生人走 – KHÔNG ĐI THEO NGƯỜI LẠ.mp3", None),
 ]
 
 
