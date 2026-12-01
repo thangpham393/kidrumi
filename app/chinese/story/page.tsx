@@ -14,6 +14,8 @@ import { useReadStories } from "./progress";
 
 type Filter = "all" | GroupId;
 
+const PER_PAGE = 30; // 5 cột × 6 hàng trên desktop, chia hết cho 2/3 cột ở máy nhỏ
+
 export default function ZhStoryLibrary() {
   const { child } = useChild();
   const { user } = useAuth();
@@ -21,10 +23,27 @@ export default function ZhStoryLibrary() {
   const read = useReadStories(child?.id ?? null, canSync);
   const readSet = new Set(read ?? []);
   const [filter, setFilter] = useState<Filter>("all");
+  const [page, setPage] = useState(1);
 
   const list =
     filter === "all" ? ZH_STORIES : ZH_STORIES.filter((s) => s.group === filter);
   const readCount = ZH_STORIES.filter((s) => readSet.has(s.id)).length;
+
+  // Phân trang: mỗi trang 30 truyện.
+  const totalPages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+  const current = Math.min(page, totalPages);
+  const paged = list.slice((current - 1) * PER_PAGE, current * PER_PAGE);
+
+  // Chuyển trang: cuộn lên đầu cho bé thấy từ cuốn đầu tiên.
+  const goPage = (n: number) => {
+    setPage(n);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  // Đổi chủ đề thì về trang 1.
+  const pickFilter = (f: Filter) => {
+    setFilter(f);
+    setPage(1);
+  };
 
   return (
     <main className="wrap zs-lib">
@@ -49,7 +68,7 @@ export default function ZhStoryLibrary() {
           role="tab"
           aria-selected={filter === "all"}
           className={`pill ${filter === "all" ? "on" : ""}`}
-          onClick={() => setFilter("all")}
+          onClick={() => pickFilter("all")}
         >
           📚 Tất cả <span className="zs-count">{ZH_STORIES.length}</span>
         </button>
@@ -60,7 +79,7 @@ export default function ZhStoryLibrary() {
             role="tab"
             aria-selected={filter === g.id}
             className={`pill ${filter === g.id ? "on" : ""}`}
-            onClick={() => setFilter(g.id)}
+            onClick={() => pickFilter(g.id)}
           >
             {g.icon} {g.label}{" "}
             <span className="zs-count">
@@ -71,7 +90,7 @@ export default function ZhStoryLibrary() {
       </div>
 
       <ul className="zs-grid">
-        {list.map((s, i) => {
+        {paged.map((s, i) => {
           const done = readSet.has(s.id);
           const n = pageCount(s);
           return (
@@ -119,6 +138,38 @@ export default function ZhStoryLibrary() {
           );
         })}
       </ul>
+
+      {totalPages > 1 && (
+        <nav className="pager" aria-label="Phân trang">
+          <button
+            type="button"
+            className="pager-nav"
+            onClick={() => goPage(current - 1)}
+            disabled={current === 1}
+          >
+            ← Trước
+          </button>
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+            <button
+              key={n}
+              type="button"
+              className={`pager-num ${n === current ? "on" : ""}`}
+              onClick={() => goPage(n)}
+              aria-current={n === current ? "page" : undefined}
+            >
+              {n}
+            </button>
+          ))}
+          <button
+            type="button"
+            className="pager-nav"
+            onClick={() => goPage(current + 1)}
+            disabled={current === totalPages}
+          >
+            Sau →
+          </button>
+        </nav>
+      )}
     </main>
   );
 }
