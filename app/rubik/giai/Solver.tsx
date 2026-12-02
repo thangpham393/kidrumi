@@ -52,6 +52,22 @@ async function loadCubing() {
   return { kpuzzle, KPattern };
 }
 
+// Bộ giải (cubing/search) nạp từ file tĩnh public/rubik-solver/ lúc chạy, KHÔNG qua
+// bundler: Turbopack treo khi đóng gói worker của nó. Tạo lại bằng
+// scripts/rubik-solver/build.sh khi nâng cấp gói "cubing".
+type SolverModule = { solve: (patternData: PatternData) => Promise<string> };
+const SOLVER_URL = "/rubik-solver/solver.js";
+let solverPromise: Promise<SolverModule> | null = null;
+function loadSolver(): Promise<SolverModule> {
+  solverPromise ??= (import(/* webpackIgnore: true */ /* turbopackIgnore: true */ SOLVER_URL) as Promise<SolverModule>).catch(
+    (e) => {
+      solverPromise = null; // lỗi mạng → lần bấm sau thử lại
+      throw e;
+    },
+  );
+  return solverPromise;
+}
+
 /** Lời giải → các nhịp 4 nước (cho dải mũi tên). */
 function chunk4(alg: string) {
   const ms = splitAlg(alg);
@@ -129,18 +145,15 @@ export default function Solver() {
     }
     setBusy(true);
     try {
-      const [{ kpuzzle, KPattern }, { experimentalSolve3x3x3IgnoringCenters }] = await Promise.all([
-        loadCubing(),
-        import("cubing/search"),
-      ]);
+      const { kpuzzle, KPattern } = await loadCubing();
       const pattern = new KPattern(kpuzzle, r.data as never);
       if (pattern.experimentalIsSolved({ ignorePuzzleOrientation: false, ignoreCenterOrientation: true })) {
         showToast("Khối đã giải sẵn rồi! Giỏi quá 🎉");
         sayVi("Khối đã giải sẵn rồi!");
         return;
       }
-      const alg = await experimentalSolve3x3x3IgnoringCenters(pattern);
-      const text = alg.toString().replace(/2'/g, "2").trim();
+      const raw = await loadSolver().then((s) => s.solve(r.data));
+      const text = raw.replace(/2'/g, "2").trim();
       setSolution(text);
       playSuccess();
       const msg = `Tìm ra rồi! ${splitAlg(text).length} nước. Cầm khối vàng trên, xanh lá nhìn về con, rồi làm theo từng nước nhé.`;

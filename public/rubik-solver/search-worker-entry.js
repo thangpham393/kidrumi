@@ -1,0 +1,1 @@
+import{a as e}from"./chunk-MMJQKT5N.js";import{a as o}from"./chunk-4GBS2WJF.js";import"./chunk-IT2QTKLG.js";import"./chunk-DC7S76ZX.js";o.expose&&(async()=>(await import("./chunk-FDDJDG6I.js"),(globalThis.postMessage?globalThis:await e()).postMessage("comlink-exposed")))();var i=import.meta.url;export{i as WORKER_ENTRY_FILE_URL};

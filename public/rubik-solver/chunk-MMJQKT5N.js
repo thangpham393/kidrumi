@@ -1,0 +1,1 @@
+import{a as r,b as e}from"./chunk-IT2QTKLG.js";var n=typeof globalThis.Worker>"u"&&typeof globalThis.WorkerNavigator>"u";async function t(){let{parentPort:o}=globalThis.process.getBuiltinModule("node:worker_threads");return r(o)}function i(o){n?(async()=>e(o,await t()))():e(o)}export{t as a,i as b};

@@ -1,0 +1,1 @@
+import{a as o}from"./chunk-6FNK7ORV.js";import"./chunk-BL3AXNXZ.js";import{a as e,e as r}from"./chunk-HBQWEYKE.js";import"./chunk-REJGHR4C.js";import"./chunk-4GBS2WJF.js";import"./chunk-IT2QTKLG.js";import"./chunk-BKCWLDXY.js";import"./chunk-DC7S76ZX.js";async function L(t){let m=await r.kpuzzle();return(await o(new e(m,t))).toString()}export{L as solve};
