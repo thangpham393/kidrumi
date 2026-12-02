@@ -14,7 +14,8 @@ export type SubjectKey =
   | "chinese"
   | "vietnamese"
   | "math"
-  | "typing";
+  | "typing"
+  | "rubik";
 
 export type Subject = { key: SubjectKey; label: string; color: string };
 
@@ -25,6 +26,7 @@ export const SUBJECTS: Subject[] = [
   { key: "vietnamese", label: "Tiếng Việt", color: "#b5462f" },
   { key: "math", label: "Toán", color: "#ee6b2f" },
   { key: "typing", label: "Tập gõ phím", color: "#6bbf8a" },
+  { key: "rubik", label: "Khối Rubik", color: "#a56ae0" },
   { key: "tasks", label: "Nhiệm vụ", color: "#f2b23c" },
 ];
 
@@ -69,6 +71,7 @@ export const GAMES: GameDef[] = [
   { prefix: "/shadowing", key: "shadowing", label: "Shadowing luyện nói", subject: "english" },
   // Khác
   { prefix: "/typing", key: "typing", label: "Tập gõ phím", subject: "typing" },
+  { prefix: "/rubik", key: "rubik", label: "Khối Rubik", subject: "rubik" },
   { prefix: "/tasks", key: "tasks", label: "Nhiệm vụ của bé", subject: "tasks" },
 ];
 

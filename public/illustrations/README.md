@@ -197,3 +197,16 @@ room is visible, isolated object on a fully transparent background (PNG cutout).
 ```
 > Nếu tool không xuất được nền trong suốt: để **nền phẳng kem/hồng nhạt đều màu**
 > (dễ tách nền sau). Ruột nhà **để trống hoàn toàn** — các bạn gấu do web tự chèn.
+
+## Khối Rubik (thẻ trang chủ)
+
+`rubik.png` hiện là **ảnh tạm** vẽ bằng script (khối isometric). Thay bằng ảnh clay
+AI theo prompt dưới, giữ tên file, 1:1, nền trong suốt.
+
+```
+rubik.png — A chunky, rounded 3x3 twisty puzzle cube made of soft pastel clay,
+slightly mixed colors (pastel yellow top, mint green and peach orange sides, a
+few pink and sky-blue tiles), soft rounded tiles with tiny highlights, a small
+cheerful sparkle nearby, no logos, no text, isolated object on a fully
+transparent background (PNG cutout). [STYLE] --ar 1:1
+```

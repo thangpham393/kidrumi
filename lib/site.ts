@@ -23,6 +23,7 @@ export const siteKeywords = [
   "học toán cho bé",
   "cộng trừ nhân chia",
   "tập gõ phím 10 ngón",
+  "khối rubik cho bé",
   "nhiệm vụ hằng ngày cho bé",
   "tạo worksheet",
   "phiếu bài tập in cho bé",
@@ -53,6 +54,9 @@ export const routes: {
   { path: "/math", changeFrequency: "weekly", priority: 0.9 },
   { path: "/math/worksheet", changeFrequency: "weekly", priority: 0.8 },
   { path: "/typing", changeFrequency: "weekly", priority: 0.8 },
+  { path: "/rubik", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/rubik/giai", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/rubik/ky-hieu", changeFrequency: "monthly", priority: 0.7 },
   { path: "/worksheet", changeFrequency: "weekly", priority: 0.9 },
   ...(
     [

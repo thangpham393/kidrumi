@@ -13,7 +13,7 @@ type Card = {
   tag: string;
 };
 
-// 3 thẻ dọc (trên) + 3 thẻ ngang (dưới) — grid góc học bên dưới hero
+// 3 thẻ dọc (trên) + 4 thẻ ngang (dưới) — grid góc học bên dưới hero
 const portraits: Card[] = [
   { href: "/tasks", tone: "t-purple", img: "/illustrations/tasks.png", title: "Nhiệm vụ", tag: "Việc tốt mỗi ngày" },
   { href: "/english", tone: "t-violet", img: "/illustrations/shadowing.png", title: "Tiếng Anh", tag: "Nghe, nói và chơi" },
@@ -23,6 +23,7 @@ const lands: Card[] = [
   { href: "/vietnamese", tone: "t-pink", img: "/illustrations/vietnamese.png", title: "Tiếng Việt", tag: "Nghe và đọc" },
   { href: "/math", tone: "t-green", img: "/illustrations/math.png", title: "Học Toán", tag: "Vừa toán – Giỏi tư duy" },
   { href: "/typing", tone: "t-blue", img: "/illustrations/typing.png", title: "Tập gõ phím", tag: "Luyện gõ 10 ngón" },
+  { href: "/rubik", tone: "t-orange", img: "/illustrations/rubik.png", title: "Khối Rubik", tag: "Xoay khối thần kỳ" },
 ];
 const allCards = [...portraits, ...lands];
 
