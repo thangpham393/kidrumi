@@ -48,6 +48,7 @@ const META: Meta[] = [
   // Thói quen tốt — ăn ngủ, vệ sinh, dọn dẹp, an toàn, tiền bạc
   { id: "wei-shenme-wushui", zh: "为什么要午睡？", py: "Wèishénme yào wǔshuì?", vi: "Tại sao phải ngủ trưa?", group: "habit" },
   { id: "tuola-huai-xiguan", zh: "拖拉是坏习惯", py: "Tuōlā shì huài xíguàn", vi: "Lề mề là thói quen xấu", group: "habit" },
+  { id: "baohu-xiao-yanjing", zh: "保护小眼睛", py: "Bǎohù xiǎo yǎnjing", vi: "Bảo vệ đôi mắt nhỏ", group: "habit" },
   { id: "xiaozhu-lulu-zaofan", zh: "小猪噜噜的早饭", py: "Xiǎo zhū Lūlu de zǎofàn", vi: "Bữa sáng của heo con Lulu", group: "habit" },
   { id: "ai-chi-lingshi-xiaozhu", zh: "爱吃零食的小猪", py: "Ài chī língshí de xiǎo zhū", vi: "Heo con thích ăn vặt", group: "habit" },
   { id: "ai-chi-tang-xiao-hema", zh: "爱吃糖的小河马", py: "Ài chī táng de xiǎo hémǎ", vi: "Hà mã con thích ăn kẹo", group: "habit" },

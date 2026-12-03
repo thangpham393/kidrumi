@@ -83,6 +83,7 @@ STORIES = [
     ("song-wanju-hui-jia", "送玩具回家", None, "儿童拼音绘本【送玩具回家】_1_葫芦_来自小红书网页版 (2).pdf", "Generated Audio September 28, 2026 - 8_05AM.wav", None),
     ("bu-yao-gen-moshengren-zou", "不要跟陌生人走 – KHÔNG ĐI THEO NGƯỜI LẠ", "绘本故事《不要跟陌生人走》_.pdf", "不要跟陌生人走_有拼音.pdf", "不要跟陌生人走 – KHÔNG ĐI THEO NGƯỜI LẠ.mp3", None),
     ("tuola-huai-xiguan", "拖拉是坏习惯 ", "拖拉是坏习惯 .pdf", "Tro_keo_la_thoi_quen_xau_co_pinyin.pdf", "1130.MP3", None),
+    ("baohu-xiao-yanjing", "保护小眼睛 – BẢO VỆ ĐÔI MẮT NHỎ", "儿童绘本故事《保护小眼睛》_.pdf", "保护小眼睛_có_pinyin.pdf", "1201.MP3", None),
 ]
 
 
