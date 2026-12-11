@@ -84,6 +84,12 @@ STORIES = [
     ("bu-yao-gen-moshengren-zou", "不要跟陌生人走 – KHÔNG ĐI THEO NGƯỜI LẠ", "绘本故事《不要跟陌生人走》_.pdf", "不要跟陌生人走_有拼音.pdf", "不要跟陌生人走 – KHÔNG ĐI THEO NGƯỜI LẠ.mp3", None),
     ("tuola-huai-xiguan", "拖拉是坏习惯 ", "拖拉是坏习惯 .pdf", "Tro_keo_la_thoi_quen_xau_co_pinyin.pdf", "1130.MP3", None),
     ("baohu-xiao-yanjing", "保护小眼睛 – BẢO VỆ ĐÔI MẮT NHỎ", "儿童绘本故事《保护小眼睛》_.pdf", "保护小眼睛_có_pinyin.pdf", "1201.MP3", None),
+    ("bu-keyi-chaoxiao-bieren", "不可以嘲笑别人 ", None, "不可以嘲笑别人_拼音版 (1).pdf", "4f65c228-c03a-4086-918e-862f6e8d74a3.wav", None),
+    ("yuandan-jie-gushi", "元旦节的故事》– CÂU CHUYỆN VỀ NGÀY ĐẦU NĂM MỚI", "幼儿园公开课ppt _ pdf.pdf", "Nguyen_Dan_Jie_De_Gu_Shi_co_Pinyin.pdf", "1204 (1).MP3", None),
+    ("wode-mofa-shengdan-shu", "我的魔法圣诞树", "儿童绘本故事：我的魔法圣诞树_.pdf", "我的魔法圣诞树_有拼音.pdf", "audio.wav", None),
+    ("zuixiao-shengdan-liwu", "最小的圣诞礼物 ", "圣诞的小盒子里，怎么装得下一座桥？_.pdf", "最小的圣诞礼物_có_pinyin.pdf", "362320b4-1f59-4594-b09c-3a4e64dc5f0c.wav", None),
+    ("qiutian-shenme-yanse", "秋天是什么颜色的 – MÙA THU CÓ MÀU GÌ_", "《秋天是什么颜色的》_1.pdf", "Mua_thu_co_mau_gi_co_pinyin.pdf", "秋天是什么颜色的 – MÙA THU CÓ MÀU GÌ_ .wav", None),
+    ("chengshi-zui-zhongyao", "诚实比什么都重要", None, "诚实比什么都重要_有拼音.pdf", "1206(1).MP3", None),
 ]
 
 
