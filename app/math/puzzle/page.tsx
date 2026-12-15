@@ -7,7 +7,7 @@ import type { CSSProperties } from "react";
 import { useChild } from "@/components/ChildContext";
 import { useToast } from "@/components/useToast";
 import { useRecordActivity } from "@/lib/missions";
-import { confettiBurst, playSuccess, playWrong } from "@/components/celebrate";
+import { confettiBurst, playPageFlip, playSuccess, playWrong } from "@/components/celebrate";
 import { speak, stopSpeaking } from "@/components/speak";
 import { LEVELS, PICTURES, PRAISES, type PuzzlePic } from "./data";
 
@@ -192,6 +192,14 @@ function PieceSvg({ g, p, uid }: { g: Game; p: Piece; uid: string }) {
 }
 
 type Drag = { id: number; x: number; y: number; fx: number; fy: number };
+type Mode = "guide" | "free";
+
+const MODES: { key: Mode; icon: string; title: string; desc: string }[] = [
+  { key: "guide", icon: "🧭", title: "Có gợi ý", desc: "Có hình mờ + viền mảnh, đặt sai mảnh quay về." },
+  { key: "free", icon: "🧠", title: "Tự do (nâng cao)", desc: "Không viền, không báo đúng sai, đổi chỗ thoải mái. +1 ⭐" },
+];
+
+const emptySlots = (n: number) => Array<number | null>(n).fill(null);
 
 export default function PuzzlePage() {
   const { addStars } = useChild();
@@ -203,18 +211,21 @@ export default function PuzzlePage() {
   const [uploads, setUploads] = useState<PuzzlePic[]>([]);
   const [picKey, setPicKey] = useState(PICTURES[0].key);
   const [levelN, setLevelN] = useState(6);
+  const [mode, setMode] = useState<Mode>("guide");
   const [loading, setLoading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  // Màn chơi
+  // Màn chơi. slots[ô] = id mảnh đang nằm ở ô đó (null = trống). Chế độ gợi ý chỉ
+  // cho mảnh vào đúng ô của nó; chế độ tự do cho vào ô bất kỳ (đổi chỗ được).
   const [game, setGame] = useState<Game | null>(null);
-  const [placed, setPlaced] = useState<Set<number>>(new Set());
+  const [free, setFree] = useState(false);
+  const [slots, setSlots] = useState<(number | null)[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [wrongId, setWrongId] = useState<number | null>(null);
   const [wrongCell, setWrongCell] = useState<number | null>(null);
   const [justPlaced, setJustPlaced] = useState<number | null>(null);
-  const [hint, setHint] = useState(true);
+  const [hint, setHint] = useState(true); // gợi ý: hình mờ trong khung; tự do: tranh mẫu nhỏ
   const [done, setDone] = useState(false);
   const [scale, setScale] = useState(0); // px trên 1 đơn vị khung tranh
   const [trayScale, setTrayScale] = useState(0.7);
@@ -222,12 +233,15 @@ export default function PuzzlePage() {
   const boardRef = useRef<HTMLDivElement>(null);
   const trayRef = useRef<HTMLDivElement>(null);
   const gameRef = useRef<Game | null>(null);
-  const placedRef = useRef<Set<number>>(new Set());
+  const freeRef = useRef(false);
+  const slotsRef = useRef<(number | null)[]>([]);
+  const finishing = useRef(false);
   const press = useRef<{ id: number; x0: number; y0: number; fx: number; fy: number; moved: boolean } | null>(null);
 
   const allPics = [...uploads, ...PICTURES];
   const pic = allPics.find((p) => p.key === picKey) ?? PICTURES[0];
   const level = LEVELS.find((l) => l.n === levelN) ?? LEVELS[1];
+  const placedCount = slots.filter((x) => x !== null).length;
 
   const unlisten = useRef<(() => void) | null>(null);
   useEffect(
@@ -250,7 +264,7 @@ export default function PuzzlePage() {
     const measure = () => {
       const s = board.clientWidth / game.W;
       setScale(s);
-      const remaining = game.pieces.length - placedRef.current.size;
+      const remaining = game.pieces.length - slotsRef.current.filter((x) => x !== null).length;
       const tw = tray.clientWidth;
       const wide = window.innerWidth > 900;
       const th = wide
@@ -265,19 +279,28 @@ export default function PuzzlePage() {
     ro.observe(board);
     ro.observe(tray);
     return () => ro.disconnect();
-  }, [game, placed.size]);
+  }, [game, placedCount]);
 
   function startGame() {
-    const g = buildGame(pic, level.n, level.stars);
+    const isFree = mode === "free";
+    const g = buildGame(pic, level.n, level.stars + (isFree ? 1 : 0));
     gameRef.current = g;
-    placedRef.current = new Set();
+    freeRef.current = isFree;
+    slotsRef.current = emptySlots(g.pieces.length);
+    finishing.current = false;
     setGame(g);
-    setPlaced(new Set());
+    setFree(isFree);
+    setSlots(slotsRef.current);
     setSelected(null);
     setDrag(null);
     setDone(false);
-    setHint(true);
-    void speak("Bé kéo từng mảnh ghép vào đúng chỗ trong khung tranh nhé!", "vi");
+    setHint(!isFree);
+    void speak(
+      isFree
+        ? "Chế độ tự do! Bé tự ghép các mảnh vào khung tranh nhé, đổi chỗ thoải mái."
+        : "Bé kéo từng mảnh ghép vào đúng chỗ trong khung tranh nhé!",
+      "vi",
+    );
   }
 
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
@@ -297,43 +320,104 @@ export default function PuzzlePage() {
     }
   }
 
-  // Đặt thử mảnh `id` vào ô `cell` (cell = null: thả ngoài khung).
-  const tryPlace = useCallback(
-    (id: number, ok: boolean, onBoard: boolean, cx: number, cy: number) => {
+  const commit = useCallback((next: (number | null)[]) => {
+    slotsRef.current = next;
+    setSlots(next);
+  }, []);
+
+  // Khung đã kín: đúng hết → mừng. Chế độ tự do mà còn sai → nhắc chung chung
+  // (không chỉ ra mảnh nào sai để bé tự tìm).
+  const checkFull = useCallback(
+    (next: (number | null)[]) => {
       const g = gameRef.current;
-      if (!g || placedRef.current.has(id)) return;
-      if (ok) {
-        const next = new Set(placedRef.current).add(id);
-        placedRef.current = next;
-        setPlaced(next);
-        setSelected(null);
-        setJustPlaced(id);
-        setTimeout(() => setJustPlaced((j) => (j === id ? null : j)), 500);
-        playSuccess();
-        confettiBurst(cx, cy);
-        if (next.size >= g.pieces.length) {
-          setTimeout(() => {
-            addStars(g.stars);
-            confettiBurst();
-            playSuccess();
-            setDone(true);
-            void speak("Hoàn thành rồi! Bé ghép hình giỏi quá!", "vi");
-          }, 650);
-        } else if (next.size % 3 === 0) {
-          showToast(pick(PRAISES));
-        }
-      } else if (onBoard) {
-        playWrong();
-        setWrongId(id);
-        setTimeout(() => setWrongId((w) => (w === id ? null : w)), 450);
+      if (!g || finishing.current || next.some((x) => x === null)) return;
+      if (next.every((x, i) => x === i)) {
+        finishing.current = true;
+        setTimeout(() => {
+          addStars(g.stars);
+          confettiBurst();
+          playSuccess();
+          setDone(true);
+          void speak("Hoàn thành rồi! Bé ghép hình giỏi quá!", "vi");
+        }, 650);
+      } else {
+        showToast("Tranh chưa khớp lắm, bé thử đổi chỗ vài mảnh nhé 🤔");
+        void speak("Tranh chưa khớp lắm, bé thử đổi chỗ vài mảnh nhé!", "vi");
       }
     },
     [addStars, showToast],
   );
 
+  const pop = (id: number) => {
+    setJustPlaced(id);
+    setTimeout(() => setJustPlaced((j) => (j === id ? null : j)), 500);
+  };
+
+  // Chế độ gợi ý: đặt mảnh `id` vào ô `cell` — chỉ nhận nếu đúng ô.
+  const guidePlace = useCallback(
+    (id: number, cell: number | null, cx: number, cy: number) => {
+      const g = gameRef.current;
+      if (!g || slotsRef.current.includes(id)) return;
+      if (cell === id) {
+        const next = [...slotsRef.current];
+        next[id] = id;
+        commit(next);
+        setSelected(null);
+        pop(id);
+        playSuccess();
+        confettiBurst(cx, cy);
+        const n = next.filter((x) => x !== null).length;
+        if (n >= g.pieces.length) checkFull(next);
+        else if (n % 3 === 0) showToast(pick(PRAISES));
+      } else if (cell !== null) {
+        playWrong();
+        setWrongId(id);
+        setWrongCell(cell);
+        setTimeout(() => {
+          setWrongId((w) => (w === id ? null : w));
+          setWrongCell((w) => (w === cell ? null : w));
+        }, 450);
+      }
+    },
+    [commit, checkFull, showToast],
+  );
+
+  // Chế độ tự do: đặt mảnh vào ô bất kỳ. Ô có mảnh khác → đổi chỗ (mảnh kia về
+  // chỗ cũ của mảnh này, hoặc về khay nếu mảnh này đến từ khay).
+  const freePlace = useCallback(
+    (id: number, cell: number) => {
+      const cur = slotsRef.current;
+      const from = cur.indexOf(id);
+      if (from === cell) return;
+      const next = [...cur];
+      const other = next[cell];
+      next[cell] = id;
+      if (from >= 0) next[from] = other;
+      commit(next);
+      setSelected(null);
+      pop(id);
+      playPageFlip();
+      checkFull(next);
+    },
+    [commit, checkFull],
+  );
+
+  const freeToTray = useCallback(
+    (id: number) => {
+      const from = slotsRef.current.indexOf(id);
+      if (from < 0) return;
+      const next = [...slotsRef.current];
+      next[from] = null;
+      commit(next);
+      setSelected(null);
+    },
+    [commit],
+  );
+
   // ---- Kéo bằng con trỏ (chuột + cảm ứng) ----
   function onPointerDown(e: React.PointerEvent<HTMLDivElement>, id: number) {
-    if (done || placedRef.current.has(id)) return;
+    if (done || finishing.current) return;
+    if (!freeRef.current && slotsRef.current.includes(id)) return;
     e.preventDefault();
     // Theo dõi ở window (không dùng setPointerCapture: Chrome nhả capture trên phần
     // tử SVG ngay lập tức) → kéo ra ngoài mảnh / qua khung tranh vẫn nhận được.
@@ -381,49 +465,76 @@ export default function PuzzlePage() {
     if (p.moved) setDrag({ id: p.id, x: e.clientX, y: e.clientY, fx: p.fx, fy: p.fy });
   }
 
+  // Chạm vào một mảnh (không kéo).
+  function tapPiece(id: number) {
+    const sel = selected;
+    const at = slotsRef.current.indexOf(id);
+    // Tự do: đang cầm mảnh khác mà chạm vào mảnh nằm trong khung → đổi chỗ.
+    if (freeRef.current && sel !== null && sel !== id && at >= 0) {
+      freePlace(sel, at);
+      return;
+    }
+    setSelected((cur) => (cur === id ? null : id));
+  }
+
   function onPointerUp(e: PointerEvent) {
     const p = press.current;
     press.current = null;
     const g = gameRef.current;
     if (!p || !g) return;
     if (!p.moved) {
-      setSelected((cur) => (cur === p.id ? null : p.id));
+      tapPiece(p.id);
       return;
     }
     setDrag(null);
     const board = boardRef.current?.getBoundingClientRect();
     if (!board) return;
     const s = board.width / g.W;
-    const piece = g.pieces[p.id];
     const fullW = (g.cw + 2 * g.pad) * s;
     const fullH = (g.ch + 2 * g.pad) * s;
-    // Tâm phần "thân" mảnh đang bay → so với tâm ô đúng trong khung.
+    // Tâm phần "thân" mảnh đang bay → ô gần nhất trong khung.
     const cx = e.clientX - p.fx * fullW + (g.pad + g.cw / 2) * s;
     const cy = e.clientY - p.fy * fullH + (g.pad + g.ch / 2) * s;
+    const col = Math.floor((cx - board.left) / (g.cw * s));
+    const row = Math.floor((cy - board.top) / (g.ch * s));
+    const onBoard = col >= 0 && col < g.cols && row >= 0 && row < g.rows;
+    const cell = onBoard ? row * g.cols + col : null;
+    if (freeRef.current) {
+      if (cell === null) freeToTray(p.id);
+      else freePlace(p.id, cell);
+      return;
+    }
+    // Gợi ý: dễ tính — tâm mảnh lệch dưới ~nửa ô so với ô đúng vẫn nhận.
+    const piece = g.pieces[p.id];
     const tx = board.left + (piece.c + 0.5) * g.cw * s;
     const ty = board.top + (piece.r + 0.5) * g.ch * s;
-    const ok = Math.abs(cx - tx) < g.cw * s * 0.55 && Math.abs(cy - ty) < g.ch * s * 0.55;
-    const onBoard = cx >= board.left && cx <= board.right && cy >= board.top && cy <= board.bottom;
-    tryPlace(p.id, ok, onBoard, tx, ty);
+    const near = Math.abs(cx - tx) < g.cw * s * 0.55 && Math.abs(cy - ty) < g.ch * s * 0.55;
+    guidePlace(p.id, near ? p.id : cell, tx, ty);
   }
 
   function onPieceKey(e: React.KeyboardEvent, id: number) {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      setSelected((cur) => (cur === id ? null : id));
+      tapPiece(id);
     }
   }
 
-  // Chạm ô trong khung khi đã chọn sẵn một mảnh (chạm 2 bước / bàn phím).
+  // Chạm ô trống trong khung khi đã chọn sẵn một mảnh (chạm 2 bước / bàn phím).
   function tapCell(cell: number, e: React.MouseEvent<HTMLButtonElement>) {
     if (selected === null) return;
-    const box = e.currentTarget.getBoundingClientRect();
-    const ok = selected === cell;
-    if (!ok) {
-      setWrongCell(cell);
-      setTimeout(() => setWrongCell((w) => (w === cell ? null : w)), 450);
+    if (free) {
+      freePlace(selected, cell);
+      return;
     }
-    tryPlace(selected, ok, true, box.left + box.width / 2, box.top + box.height / 2);
+    const box = e.currentTarget.getBoundingClientRect();
+    guidePlace(selected, cell, box.left + box.width / 2, box.top + box.height / 2);
+  }
+
+  // Tự do: đang cầm mảnh trong khung mà chạm vào khay → cất mảnh về khay.
+  function tapTray(e: React.MouseEvent) {
+    if (!free || selected === null) return;
+    if ((e.target as Element).closest(".pz-piece")) return;
+    freeToTray(selected);
   }
 
   function backToSetup() {
@@ -502,6 +613,25 @@ export default function PuzzlePage() {
             ))}
           </div>
 
+          <h2 className="pz-h">3. Cách chơi</h2>
+          <div className="opt-row pz-modes">
+            {MODES.map((m) => (
+              <button
+                key={m.key}
+                type="button"
+                className={"opt-tile pz-mode" + (m.key === mode ? " on" : "")}
+                onClick={() => setMode(m.key)}
+                aria-pressed={m.key === mode}
+              >
+                <div className="big" aria-hidden>
+                  {m.icon}
+                </div>
+                <div className="t">{m.title}</div>
+                <div className="d">{m.desc}</div>
+              </button>
+            ))}
+          </div>
+
           <button type="button" className="btn pz-go" onClick={startGame}>
             Bắt đầu ghép 🧩
           </button>
@@ -518,89 +648,124 @@ export default function PuzzlePage() {
   const tw = pieceW * trayScale;
   const th = pieceH * trayScale;
   const overlap = g.pad * scale * trayScale * 0.75;
-  const tray = g.order.filter((id) => !placed.has(id));
+  const tray = g.order.filter((id) => !slots.includes(id));
   const pct = (v: number, total: number) => `${(v / total) * 100}%`;
+  const selOnBoard = selected !== null && slots.includes(selected);
+  const picSvg = (
+    <svg viewBox={`0 0 ${g.W} ${g.H}`} aria-hidden>
+      <image href={g.pic.src} width={g.W} height={g.H} preserveAspectRatio="xMidYMid slice" />
+    </svg>
+  );
 
   return (
-    <main className="wrap pz-wrap pz-playing">
+    <main className={"wrap pz-wrap pz-playing" + (free ? " pz-free" : "")}>
       <div className="lt-top">
         <button type="button" className="pill" onClick={backToSetup}>
           ← Chọn tranh
         </button>
         <h1 className="lt-title">
-          <span aria-hidden>🧩</span> Ghép hình
+          <span aria-hidden>{free ? "🧠" : "🧩"}</span> Ghép hình{free ? " tự do" : ""}
         </h1>
         <button
           type="button"
           className={"lt-replay pz-eye" + (hint ? " on" : "")}
           onClick={() => setHint((h) => !h)}
           aria-pressed={hint}
-          aria-label={hint ? "Ẩn hình mờ gợi ý" : "Hiện hình mờ gợi ý"}
-          title="Hình mờ gợi ý"
+          aria-label={
+            free
+              ? hint ? "Ẩn tranh mẫu" : "Xem tranh mẫu"
+              : hint ? "Ẩn hình mờ gợi ý" : "Hiện hình mờ gợi ý"
+          }
+          title={free ? "Tranh mẫu" : "Hình mờ gợi ý"}
         >
-          {hint ? "👀" : "🙈"}
+          {free ? "🖼️" : hint ? "👀" : "🙈"}
         </button>
       </div>
       <p className="pz-progress">
-        Đã ghép <b>{placed.size}</b> / {g.pieces.length} mảnh
+        {free ? "Đã đặt" : "Đã ghép"} <b>{placedCount}</b> / {g.pieces.length} mảnh
       </p>
 
       <div className="pz-stage">
-        <div
-          ref={boardRef}
-          className={"pz-board" + (selected !== null ? " armed" : "")}
-          style={
-            {
-              aspectRatio: `${g.W} / ${g.H}`,
-              background: g.pic.bg ?? "#fff",
-              ["--ar" as string]: (g.W / g.H).toFixed(3),
-            } as CSSProperties
-          }
-        >
-          {hint && (
-            <svg className="pz-ghost" viewBox={`0 0 ${g.W} ${g.H}`} aria-hidden>
-              <image href={g.pic.src} width={g.W} height={g.H} preserveAspectRatio="xMidYMid slice" />
-            </svg>
-          )}
-          <svg className="pz-lines" viewBox={`0 0 ${g.W} ${g.H}`} aria-hidden>
-            {g.pieces.map((p) => (
-              <path key={p.id} d={p.d} strokeWidth={Math.min(g.cw, g.ch) * 0.012} />
-            ))}
-          </svg>
+        <div className="pz-board-col">
           <div
-            className="pz-cells"
-            style={{ gridTemplateColumns: `repeat(${g.cols}, 1fr)`, gridTemplateRows: `repeat(${g.rows}, 1fr)` }}
+            ref={boardRef}
+            className={"pz-board" + (selected !== null ? " armed" : "")}
+            style={
+              {
+                aspectRatio: `${g.W} / ${g.H}`,
+                background: free ? "#fbfaff" : (g.pic.bg ?? "#fff"),
+                ["--ar" as string]: (g.W / g.H).toFixed(3),
+              } as CSSProperties
+            }
           >
-            {g.pieces.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                className={"pz-cell" + (wrongCell === p.id ? " wrong" : "")}
-                onClick={(e) => tapCell(p.id, e)}
-                disabled={placed.has(p.id) || selected === null}
-                aria-label={`Ô hàng ${p.r + 1}, cột ${p.c + 1}`}
-              />
-            ))}
+            {!free && hint && <div className="pz-ghost">{picSvg}</div>}
+            {!free && (
+              <svg className="pz-lines" viewBox={`0 0 ${g.W} ${g.H}`} aria-hidden>
+                {g.pieces.map((p) => (
+                  <path key={p.id} d={p.d} strokeWidth={Math.min(g.cw, g.ch) * 0.012} />
+                ))}
+              </svg>
+            )}
+            <div
+              className="pz-cells"
+              style={{ gridTemplateColumns: `repeat(${g.cols}, 1fr)`, gridTemplateRows: `repeat(${g.rows}, 1fr)` }}
+            >
+              {slots.map((occ, cell) => (
+                <button
+                  key={cell}
+                  type="button"
+                  className={"pz-cell" + (wrongCell === cell ? " wrong" : "")}
+                  onClick={(e) => tapCell(cell, e)}
+                  disabled={occ !== null || selected === null}
+                  aria-label={`Ô hàng ${Math.floor(cell / g.cols) + 1}, cột ${(cell % g.cols) + 1}`}
+                />
+              ))}
+            </div>
+            {slots.map((id, cell) => {
+              if (id === null) return null;
+              const r = Math.floor(cell / g.cols);
+              const c = cell % g.cols;
+              return (
+                <div
+                  key={id}
+                  className={
+                    "pz-placed" +
+                    (justPlaced === id ? " pop" : "") +
+                    (free ? " movable" : "") +
+                    (selected === id ? " sel" : "") +
+                    (drag?.id === id ? " dragging" : "")
+                  }
+                  style={{
+                    left: pct(c * g.cw - g.pad, g.W),
+                    top: pct(r * g.ch - g.pad, g.H),
+                    width: pct(g.cw + 2 * g.pad, g.W),
+                    height: pct(g.ch + 2 * g.pad, g.H),
+                  }}
+                  {...(free
+                    ? {
+                        role: "button",
+                        tabIndex: 0,
+                        "aria-label": `Mảnh ghép ${id + 1} (trong khung)`,
+                        "aria-pressed": selected === id,
+                        onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => onPointerDown(e, id),
+                        onKeyDown: (e: React.KeyboardEvent) => onPieceKey(e, id),
+                      }
+                    : {})}
+                >
+                  {/* div đặt theo vị trí ô; SVG luôn vẽ phần ảnh của chính mảnh id. */}
+                  <PieceSvg g={g} p={g.pieces[id]} uid={`${uid}b`} />
+                </div>
+              );
+            })}
           </div>
-          {g.pieces
-            .filter((p) => placed.has(p.id))
-            .map((p) => (
-              <div
-                key={p.id}
-                className={"pz-placed" + (justPlaced === p.id ? " pop" : "")}
-                style={{
-                  left: pct(p.c * g.cw - g.pad, g.W),
-                  top: pct(p.r * g.ch - g.pad, g.H),
-                  width: pct(g.cw + 2 * g.pad, g.W),
-                  height: pct(g.ch + 2 * g.pad, g.H),
-                }}
-              >
-                <PieceSvg g={g} p={p} uid={`${uid}b`} />
-              </div>
-            ))}
+          {free && hint && (
+            <div className="pz-ref" style={{ aspectRatio: `${g.W} / ${g.H}`, background: g.pic.bg ?? "#fff" }}>
+              {picSvg}
+            </div>
+          )}
         </div>
 
-        <div ref={trayRef} className="pz-tray" aria-label="Khay mảnh ghép">
+        <div ref={trayRef} className={"pz-tray" + (selOnBoard ? " armed" : "")} aria-label="Khay mảnh ghép" onClick={tapTray}>
           {scale > 0 &&
             tray.map((id) => {
               const p = g.pieces[id];
@@ -631,13 +796,19 @@ export default function PuzzlePage() {
                 </div>
               );
             })}
-          {tray.length === 0 && <span className="pz-tray-empty">Xong rồi! 🎉</span>}
+          {tray.length === 0 && (
+            <span className="pz-tray-empty">{free ? "Đã đặt hết mảnh 🧐" : "Xong rồi! 🎉"}</span>
+          )}
         </div>
       </div>
 
       {selected !== null && (
         <p className="pz-tip" role="status">
-          Bé chạm vào chỗ đúng trong khung tranh nhé 👆
+          {free
+            ? selOnBoard
+              ? "Chạm ô khác để đổi chỗ, hoặc chạm khay để cất mảnh 👆"
+              : "Bé chạm vào một ô trong khung tranh nhé 👆"
+            : "Bé chạm vào chỗ đúng trong khung tranh nhé 👆"}
         </p>
       )}
 
@@ -660,14 +831,12 @@ export default function PuzzlePage() {
         <div className="modal-back" role="dialog" aria-modal="true">
           <div className="modal result-modal lt-result pz-result">
             <div className="pz-result-img" style={{ aspectRatio: `${g.W} / ${g.H}`, background: g.pic.bg ?? "#fff" }}>
-              <svg viewBox={`0 0 ${g.W} ${g.H}`} aria-hidden>
-                <image href={g.pic.src} width={g.W} height={g.H} preserveAspectRatio="xMidYMid slice" />
-              </svg>
+              {picSvg}
             </div>
             <h2>Hoàn thành rồi! 🎉</h2>
             <p>
-              Bé ghép xong {g.pieces.length} mảnh. Giỏi quá đi! Được {g.stars} ngôi sao{" "}
-              {"⭐".repeat(g.stars)}
+              {free ? "Bé tự ghép xong" : "Bé ghép xong"} {g.pieces.length} mảnh. Giỏi quá đi! Được{" "}
+              {g.stars} ngôi sao {"⭐".repeat(g.stars)}
             </p>
             <div className="lt-result-actions">
               <button type="button" className="btn" onClick={startGame}>

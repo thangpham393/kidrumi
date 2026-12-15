@@ -4381,6 +4381,28 @@ div.rk-face { cursor: default; }
 .pz-result-img { width: 100%; max-height: 46dvh; margin: 0 auto 6px; border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-sm); animation: result-pop .5s cubic-bezier(.34, 1.56, .64, 1); }
 .pz-result-img svg { display: block; width: 100%; height: 100%; }
 
+/* Chế độ: Có gợi ý / Tự do */
+.pz-modes { margin-bottom: 26px; }
+.pz-mode { text-align: left; min-height: 44px; display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; }
+.pz-mode .big { line-height: 1.1; margin-bottom: 4px; }
+.pz-ghost svg { display: block; width: 100%; height: 100%; }
+.pz-board-col { min-width: 0; }
+/* Tự do: mảnh trong khung nhấc ra / đổi chỗ được */
+.pz-placed.movable { touch-action: none; outline: none; }
+.pz-placed.movable .pz-hit { pointer-events: all; cursor: grab; }
+.pz-placed.movable:hover { z-index: 2; filter: brightness(1.04); }
+.pz-placed.sel { z-index: 3; filter: drop-shadow(0 0 6px var(--brand)); }
+.pz-placed.movable:focus-visible { filter: drop-shadow(0 0 4px var(--brand)); }
+.pz-placed.dragging { opacity: .2; }
+.pz-free .pz-board { box-shadow: 0 0 0 10px var(--brand-soft), inset 0 0 0 2px var(--line), var(--shadow); }
+.pz-tray.armed { border-color: var(--brand); background: rgba(239, 236, 255, .75); cursor: pointer; }
+/* Tranh mẫu nhỏ (chế độ tự do, bật bằng nút 🖼️) */
+.pz-ref {
+  width: min(42%, 220px); margin: 22px auto 0; border-radius: 14px; overflow: hidden;
+  border: 4px solid #fff; box-shadow: var(--shadow-sm);
+}
+.pz-ref svg { display: block; width: 100%; height: 100%; }
+
 @media (max-width: 900px) {
   .pz-stage { grid-template-columns: 1fr; gap: 18px; }
   .pz-board { width: min(100%, calc((100dvh - 380px) * var(--ar, 1.33))); min-width: min(100%, 260px); }
