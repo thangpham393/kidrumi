@@ -210,3 +210,14 @@ few pink and sky-blue tiles), soft rounded tiles with tiny highlights, a small
 cheerful sparkle nearby, no logos, no text, isolated object on a fully
 transparent background (PNG cutout). [STYLE] --ar 1:1
 ```
+
+### math-puzzle.png — Thẻ "Ghép hình" (Vườn Toán, 4:3)
+Sinh bằng Gemini `gemini-3.1-flash-image` (aspectRatio 4:3):
+```
+A cute pink clay bunny happily placing the last colorful jigsaw puzzle piece into a
+nearly finished puzzle picture lying on a soft mint-green tabletop; the puzzle shows a
+simple sunny meadow with a rainbow; a few loose chunky puzzle pieces in lavender, sky
+blue, warm yellow and soft pink scattered around it, small clay flowers and fluffy
+clouds in the pastel background. [STYLE] full-bleed scene filling the entire frame
+edge to edge, no text, no words, no letters, no numbers.
+```

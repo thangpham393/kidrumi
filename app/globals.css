@@ -4291,3 +4291,113 @@ div.rk-face { cursor: default; }
   .rk-move, .rk-pbtn, .rk-say, .rk-path-card, .rk-over a, .rk-st, .rk-c3d-cube { transition: none; }
   .rk-st.bad { animation: none; }
 }
+
+/* ============ Ghép hình (Vườn Toán · math/puzzle) ============ */
+.pz-wrap { max-width: 1240px; }
+.pz-wrap.pz-playing { padding-top: 18px; padding-bottom: 40px; }
+
+/* --- Màn chọn tranh --- */
+.pz-setup { max-width: 980px; margin: 0 auto; }
+.pz-h { font-family: var(--font-head); font-weight: 800; color: var(--ink); font-size: clamp(18px, 2.4vw, 22px); margin: 0 0 14px; }
+.pz-h + .pz-pics, .pz-h + .pz-levels { margin-bottom: 26px; }
+.pz-pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 14px; }
+.pz-pic {
+  display: flex; flex-direction: column; gap: 6px; padding: 8px;
+  background: var(--card); border: 2px solid var(--line); border-radius: 18px;
+  cursor: pointer; transition: .15s; text-align: center; font: inherit;
+}
+.pz-pic:hover { border-color: #cfc9f5; transform: translateY(-2px); }
+.pz-pic.on { border-color: var(--brand); background: var(--brand-soft); box-shadow: 0 0 0 3px var(--brand-soft); }
+.pz-pic-img { position: relative; display: block; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; }
+.pz-pic-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pz-pic-t { font-family: var(--font-head); font-weight: 800; color: var(--ink-soft); font-size: 15px; line-height: 1.2; }
+.pz-pic.on .pz-pic-t { color: var(--brand); }
+.pz-upload { justify-content: center; align-items: center; border-style: dashed; border-color: #cfc9f5; background: #faf9ff; min-height: 140px; }
+.pz-upload-ic { font-size: 40px; line-height: 1; }
+.pz-upload:disabled { opacity: .6; cursor: progress; }
+.pz-levels { display: flex; flex-wrap: wrap; gap: 10px; }
+.pz-level { min-height: 48px; display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-head); }
+.pz-level-stars { font-size: 12px; margin-left: 2px; }
+.pz-go { display: block; margin: 4px auto 0; min-width: 240px; font-size: 20px; }
+
+/* --- Màn chơi --- */
+.pz-progress { text-align: center; margin: -10px 0 12px; font-family: var(--font-head); font-weight: 800; color: var(--muted); font-size: 16px; }
+.pz-progress b { color: var(--brand); }
+.pz-eye { font-size: 22px; }
+.pz-stage { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.pz-board {
+  position: relative;
+  width: min(100%, calc((100dvh - 210px) * var(--ar, 1.33)));
+  margin: 0 auto;
+  border-radius: 8px;
+  outline: 8px solid #fff;
+  box-shadow: 0 0 0 10px var(--brand-soft), var(--shadow);
+  margin-top: 10px;
+}
+.pz-ghost, .pz-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pz-ghost { opacity: .22; filter: grayscale(.3); }
+.pz-lines path { fill: none; stroke: rgba(124, 108, 240, .38); stroke-dasharray: 6 5; }
+.pz-cells { position: absolute; inset: 0; display: grid; }
+.pz-cell { border: 0; background: transparent; padding: 0; border-radius: 6px; transition: background .15s; }
+.pz-cell:disabled { pointer-events: none; }
+.pz-board.armed .pz-cell:not(:disabled) { cursor: pointer; }
+.pz-board.armed .pz-cell:not(:disabled):hover { background: rgba(124, 108, 240, .14); }
+.pz-cell.wrong { background: rgba(242, 121, 95, .3) !important; animation: q-shake .4s ease; }
+.pz-placed { position: absolute; pointer-events: none; }
+.pz-placed.pop { animation: pz-snap .45s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes pz-snap { 0% { transform: scale(1.12); filter: brightness(1.15); } 100% { transform: none; filter: none; } }
+.pz-svg { display: block; overflow: visible; }
+
+/* Khay mảnh ghép — nằm ngoài khung tranh */
+.pz-tray {
+  display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start;
+  min-height: 200px; max-height: calc(100dvh - 190px); overflow: auto;
+  padding: 18px; border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, .62); border: 2px dashed #d8d3f7;
+  overscroll-behavior: contain;
+}
+.pz-piece {
+  position: relative; flex: none;
+  transform: rotate(var(--rot, 0deg));
+  transition: transform .15s cubic-bezier(.34, 1.56, .64, 1), opacity .15s;
+  filter: drop-shadow(0 3px 4px rgba(90, 70, 170, .28));
+  pointer-events: none; touch-action: none; outline: none;
+}
+.pz-piece .pz-hit { pointer-events: all; cursor: grab; }
+.pz-piece:hover { transform: rotate(0deg) translateY(-3px); z-index: 2; }
+.pz-piece.sel { transform: rotate(0deg) scale(1.08); z-index: 3; filter: drop-shadow(0 0 6px var(--brand)) drop-shadow(0 4px 6px rgba(90, 70, 170, .3)); }
+.pz-piece:focus-visible { filter: drop-shadow(0 0 4px var(--brand)); }
+.pz-piece.dragging { opacity: .2; }
+.pz-piece.wrong { animation: pz-wrong .45s ease; }
+@keyframes pz-wrong { 0%, 100% { transform: rotate(var(--rot)); } 25% { transform: rotate(var(--rot)) translateX(-7px); } 75% { transform: rotate(var(--rot)) translateX(7px); } }
+.pz-tray-empty { align-self: center; margin: auto; font-family: var(--font-head); font-weight: 800; color: var(--green); font-size: 22px; }
+.pz-float {
+  position: fixed; z-index: 1000; pointer-events: none;
+  filter: drop-shadow(0 10px 14px rgba(90, 70, 170, .35));
+  transform: scale(1.04);
+}
+.pz-tip { text-align: center; margin: 14px 0 0; font-weight: 800; color: var(--brand); }
+.pz-result { max-width: 460px; }
+.pz-result-img { width: 100%; max-height: 46dvh; margin: 0 auto 6px; border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-sm); animation: result-pop .5s cubic-bezier(.34, 1.56, .64, 1); }
+.pz-result-img svg { display: block; width: 100%; height: 100%; }
+
+@media (max-width: 900px) {
+  .pz-stage { grid-template-columns: 1fr; gap: 18px; }
+  .pz-board { width: min(100%, calc((100dvh - 380px) * var(--ar, 1.33))); min-width: min(100%, 260px); }
+  .pz-tray { max-height: none; min-height: 180px; padding: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 720px) {
+  .pz-setup { padding: 18px; }
+  .pz-pics { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .pz-level { padding: 10px 14px; font-size: 15px; }
+  .pz-go { width: 100%; min-width: 0; }
+  .pz-board { outline-width: 5px; box-shadow: 0 0 0 7px var(--brand-soft), var(--shadow); }
+}
+@media (max-width: 380px) {
+  .pz-pic-t { font-size: 13px; }
+  .pz-level { padding: 8px 12px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pz-pic, .pz-piece, .pz-cell { transition: none; }
+  .pz-placed.pop, .pz-piece.wrong, .pz-cell.wrong, .pz-result-img { animation: none; }
+}
