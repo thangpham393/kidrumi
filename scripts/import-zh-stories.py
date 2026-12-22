@@ -90,6 +90,11 @@ STORIES = [
     ("zuixiao-shengdan-liwu", "最小的圣诞礼物 ", "圣诞的小盒子里，怎么装得下一座桥？_.pdf", "最小的圣诞礼物_có_pinyin.pdf", "362320b4-1f59-4594-b09c-3a4e64dc5f0c.wav", None),
     ("qiutian-shenme-yanse", "秋天是什么颜色的 – MÙA THU CÓ MÀU GÌ_", "《秋天是什么颜色的》_1.pdf", "Mua_thu_co_mau_gi_co_pinyin.pdf", "秋天是什么颜色的 – MÙA THU CÓ MÀU GÌ_ .wav", None),
     ("chengshi-zui-zhongyao", "诚实比什么都重要", None, "诚实比什么都重要_有拼音.pdf", "1206(1).MP3", None),
+    ("xiao-mayi-fannao", " 小蚂蚁的烦恼 – NỖI PHIỀN MUỘN CỦA CHÚ KIẾN NHỎ", None, "小蚂蚁的烦恼_có_pinyin.pdf", "f369e0b5-c0e5-41f5-b858-0e937ceef7c5.wav", None),
+    ("dongtian-xin-pengyou", "冬天的新朋友 – NGƯỜI BẠN MỚI CỦA MÙA ĐÔNG", "绘本故事《冬天的新朋友》.pdf", "Dong_tian_de_xin_peng_you_co_pinyin.pdf", None, None),
+    ("ai-fa-piqi-xiao-konglong", "爱发脾气的小恐龙", None, "爱发脾气的小恐龙_có_pinyin_v2.pdf", None, None),
+    ("ai-chi-lingshi-xiaozhu-2", "爱吃零食的小猪 – CHÚ HEO NHỎ THÍCH ĂN VẶT", "绘本故事《爱吃零食的小猪》.pdf", "爱吃零食的小猪_có_pinyin.pdf", None, "viesnap.vn_xiaohongshu_6b1b65a4000000000202fa26.mp4"),
+    ("xuedi-jiaoyin", "雪地里的脚印 – NHỮNG DẤU CHÂN TRÊN TUYẾT", None, "雪地里的脚印_pinyin (1).pdf", None, None),
 ]
 
 
